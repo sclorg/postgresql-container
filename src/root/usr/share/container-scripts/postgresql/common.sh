@@ -142,6 +142,13 @@ function generate_postgresql_config() {
   envsubst \
       < "${CONTAINER_SCRIPTS_PATH}/openshift-custom-postgresql.conf.template" \
       > "${POSTGRESQL_CONFIG_FILE}"
+  
+  # initdb --auth-host=md5 forces password_encryption = md5 into postgresql.conf
+  # Keep the default SCRAM password storage on PostgreSQL >= 14
+  # md5 HBA rule accepts SCRAM verifiers too.
+  if [ "$POSTGRESQL_VERSION" -ge 14 ]; then
+    echo "password_encryption = scram-sha-256" >> "${POSTGRESQL_CONFIG_FILE}"
+  fi
 
   if [ "${ENABLE_REPLICATION}" == "true" ]; then
     envsubst \
