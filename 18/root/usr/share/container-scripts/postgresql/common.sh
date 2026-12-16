@@ -197,7 +197,7 @@ initdb_wrapper ()
 }
 
 function initialize_database() {
-  initdb_wrapper initdb
+  initdb_wrapper initdb --auth-host=md5
 
   # PostgreSQL configuration.
   cat >> "$PGDATA/postgresql.conf" <<EOF
@@ -343,7 +343,7 @@ run_pgupgrade ()
   info_msg "Initialize new data directory; we will migrate to that."
 
   # pg18 is the first to enable data checksums by default, so we disable them here
-  initdb_cmd=( initdb_wrapper "$new_pgengine"/initdb --no-data-checksums "$PGDATA_new" )
+  initdb_cmd=( initdb_wrapper "$new_pgengine"/initdb --auth-host=md5 --no-data-checksums "$PGDATA_new" )
   eval "\${initdb_cmd[@]} ${POSTGRESQL_UPGRADE_INITDB_OPTIONS-}" || \
     { rm -rf "$PGDATA_new" ; false ; }
 
