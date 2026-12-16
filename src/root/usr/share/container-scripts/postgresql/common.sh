@@ -198,7 +198,7 @@ initdb_wrapper ()
 }
 
 function initialize_database() {
-  initdb_wrapper initdb
+  initdb_wrapper initdb --auth-host=md5
 
   # PostgreSQL configuration.
   cat >> "$PGDATA/postgresql.conf" <<EOF
@@ -349,7 +349,7 @@ run_pgupgrade ()
   {% else %}
   {%    set checksum_flag = "" %}
   {% endif %}
-  initdb_cmd=( initdb_wrapper "$new_pgengine"/initdb {{ checksum_flag }} "$PGDATA_new" )
+  initdb_cmd=( initdb_wrapper "$new_pgengine"/initdb --auth-host=md5 {{ checksum_flag }} "$PGDATA_new" )
   eval "\${initdb_cmd[@]} ${POSTGRESQL_UPGRADE_INITDB_OPTIONS-}" || \
     { rm -rf "$PGDATA_new" ; false ; }
 
