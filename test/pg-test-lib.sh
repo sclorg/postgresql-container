@@ -122,7 +122,7 @@ wait_for_postgres ()
         # server twice and we don't want to connect to the first process (see
         # run-postgresql script)
         output=$(docker exec -i "$cid" bash -c \
-            "psql -h localhost -tA -c 'select 1;' 2>/dev/null || :")
+            "psql -w -h localhost -tA -c 'select 1;' 2>/dev/null || :")
         case $output in
         1*) debug "server up" ; return ;;
         "") ;;
@@ -131,6 +131,8 @@ wait_for_postgres ()
         sleep 1
         counter=$(( counter + 1 ))
     done
+    error "PostgreSQL server in container $cid did not accept connections " \
+          "within $stop_after attempts"
 }
 
 
