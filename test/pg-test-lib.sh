@@ -121,7 +121,7 @@ wait_for_postgres ()
         # the "-h localhost" is crucial here as the container runs postgresql
         # server twice and we don't want to connect to the first process (see
         # run-postgresql script)
-        output=$(docker exec -i "$cid" bash -c \
+        output=$(docker exec -i -e PGPASSWORD="$ADMIN_PASSWORD" "$cid" bash -c \
             "psql -w -h localhost -tA -c 'select 1;' 2>/dev/null || :")
         case $output in
         1*) debug "server up" ; return ;;
