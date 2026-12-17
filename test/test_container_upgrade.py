@@ -107,9 +107,13 @@ class TestPostgreSQLUpgrade:
         )
         # Let's wait couple seconds
         time.sleep(5)
-        assert is_db_ready(dw_api=self.db.db_lib, cid=cid_create)
+        assert is_db_ready(
+            dw_api=self.db.db_lib,
+            cid=cid_create,
+            admin_password=self.admin_password,
+        )
         if self.datadir == "empty":
-            check_table_output_in_db(cid=cid_create)
+            check_table_output_in_db(cid=cid_create, admin_password=self.admin_password)
             PodmanCLIWrapper.call_podman_command(cmd=f"stop {cid_create}")
             PodmanCLIWrapper.call_podman_command(cmd=f"rm -f {cid_create}")
         else:
@@ -152,9 +156,13 @@ class TestPostgreSQLUpgrade:
             command="",
         )
         time.sleep(5)
-        assert is_db_ready(dw_api=self.db.db_lib, cid=cid_upg)
+        assert is_db_ready(
+            dw_api=self.db.db_lib,
+            cid=cid_upg,
+            admin_password=self.admin_password,
+        )
         if self.datadir == "empty":
-            check_table_output_in_db(cid=cid_upg)
+            check_table_output_in_db(cid=cid_upg, admin_password=self.admin_password)
             PodmanCLIWrapper.call_podman_command(cmd=f"stop {cid_upg}")
             PodmanCLIWrapper.call_podman_command(cmd=f"rm -f {cid_upg}")
         else:

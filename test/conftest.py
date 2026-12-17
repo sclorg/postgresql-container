@@ -218,7 +218,7 @@ def check_pagila_db(cid):
             assert re.search(expected_count, output)
 
 
-def is_db_ready(dw_api: DatabaseWrapper, cid: str) -> bool:
+def is_db_ready(dw_api: DatabaseWrapper, cid: str, admin_password: str) -> bool:
     """
     Check if the database is ready.
     """
@@ -228,7 +228,8 @@ def is_db_ready(dw_api: DatabaseWrapper, cid: str) -> bool:
         # Sometimes check-container can return before the database is fully ready to accept connections.
         if not dw_api.wait_for_database(
             container_id=cid,
-            command='psql -h localhost -tA -c "select 1;"',
+            command=f'PGPASSWORD={admin_password} psql -w -h localhost -o /dev/null -c "select 1;"',
+            not_shell=False,
         ):
             time.sleep(5)
             continue
@@ -237,7 +238,7 @@ def is_db_ready(dw_api: DatabaseWrapper, cid: str) -> bool:
     return is_ready
 
 
-def check_table_output_in_db(cid: str):
+def check_table_output_in_db(cid: str, admin_password: str):
     """
     Check the database output.
     """
@@ -250,7 +251,7 @@ def check_table_output_in_db(cid: str):
     )
     output = PodmanCLIWrapper.podman_exec_shell_command(
         cid_file_name=cid,
-        cmd='psql -h localhost -At -c "SELECT * FROM blah ORDER BY id;"',
+        cmd=f'PGPASSWORD={admin_password} psql -w -h localhost -At -c "SELECT * FROM blah ORDER BY id;"',
     )
     expected_rows = [
         "100",
